@@ -33,6 +33,7 @@ add_executable(spirit-api
 target_link_libraries(spirit-api PRIVATE
     httplib::httplib
     CURL::libcurl
+    nlohmann_json::nlohmann_json
 )
 
 install(TARGETS spirit-api RUNTIME DESTINATION bin)
