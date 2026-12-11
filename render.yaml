@@ -1,0 +1,10 @@
+
+services:
+  - type: web
+    name: utanexa-spirit-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
