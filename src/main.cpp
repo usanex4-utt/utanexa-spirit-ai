@@ -13,6 +13,10 @@ static size_t discard_response(
 }
 
 int main() {
+    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+       std::cerr << "CURL initialization failed!" << std::endl;
+    return 1;
+    }
     httplib::Server server;
 
     server.Get("/", [](const httplib::Request& req,
@@ -118,7 +122,7 @@ int main() {
                   << std::endl;
         return 1;
     }
-
+    curl_global_cleanup();
     return 0;
 }
 
