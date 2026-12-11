@@ -2,6 +2,7 @@
 #include <httplib.h>
 #include <curl/curl.h>
 #include "auth.h"
+#include <nlohmann/json.hpp>
 
 #include <cstdlib>
 #include <iostream>
