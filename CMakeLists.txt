@@ -17,10 +17,15 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(httplib)
 
+find_package(CURL REQUIRED)
+
 add_executable(spirit-api
     src/main.cpp
 )
 
-target_link_libraries(spirit-api PRIVATE httplib::httplib)
+target_link_libraries(spirit-api PRIVATE
+    httplib::httplib
+    CURL::libcurl
+)
 
 install(TARGETS spirit-api RUNTIME DESTINATION bin)
