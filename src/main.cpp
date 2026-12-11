@@ -40,6 +40,84 @@ int main() {
     server.Get("/db-health", [](const httplib::Request& req,
                                 httplib::Response& res) {
         const char* url_env = std::getenv("SUPABASE_URL");
+            server.Get("/auth/verify", [](const httplib::Request& req,
+                                 httplib::Response& res) {
+        std::string cookie_header = req.get_header_value("Cookie");
+        std::string session_token;
+
+        size_t start = 0;
+
+        while (start < cookie_header.size()) {
+            size_t end = cookie_header.find(';', start);
+
+            if (end == std::string::npos) {
+                end = cookie_header.size();
+            }
+
+            std::string item = cookie_header.substr(start, end - start);
+
+            while (!item.empty() && item.front() == ' ') {
+                item.erase(item.begin());
+            }
+
+            const std::string prefix = "usanex_session=";
+
+            if (item.rfind(prefix, 0) == 0) {
+                session_token = item.substr(prefix.size());
+                break;
+            }
+
+            start = end + 1;
+        }
+
+        if (session_token.empty()) {
+            res.status = 401;
+            res.set_content(
+                R"({"success":false,"error":"session_missing"})",
+                "application/json"
+            );
+            return;
+        }
+
+        auto auth = spirit_auth::verify_session(session_token);
+
+        if (!auth.authenticated) {
+            res.status = 401;
+            res.set_content(
+                R"({"success":false,"error":"authentication_failed"})",
+                "application/json"
+            );
+            return;
+        }
+
+        try {
+            auto body = nlohmann::json::parse(auth.user_json);
+
+            if (!body.value("success", false) ||
+                !body.contains("user") ||
+                !body["user"].is_object() ||
+                !body["user"].contains("user_id") ||
+                !body["user"]["user_id"].is_string()) {
+                throw std::runtime_error("Invalid auth response");
+            }
+
+            nlohmann::json output = {
+                {"success", true},
+                {"authenticated", true},
+                {"user_id", body["user"]["user_id"]}
+            };
+
+            res.set_content(output.dump(), "application/json");
+
+        } catch (...) {
+            res.status = 502;
+            res.set_content(
+                R"({"success":false,"error":"invalid_auth_response"})",
+                "application/json"
+            );
+        }
+    });
+        
         const char* key_env = std::getenv("SUPABASE_SECRET_KEY");
 
         if (!url_env || !key_env ||
