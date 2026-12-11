@@ -1,6 +1,7 @@
 
 #include <httplib.h>
 #include <curl/curl.h>
+#include "auth.h"
 
 #include <cstdlib>
 #include <iostream>
